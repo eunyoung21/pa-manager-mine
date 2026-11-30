@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET') {
     let html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
     html = html.replace('<div id="root"></div>',
-      `<div id="root"></div><script>window.PA_API='http://127.0.0.1:${PORT}/api';
+      `<div id="root"></div><script>window.PA_API='http://127.0.0.1:${PORT}/api';window.TEAM_EMAIL='team@example.com';
        window.open=function(u){ window.__opened=u; return null; };
        localStorage.setItem('pa_mgr_auth', JSON.stringify({token:'T',username:'테스터',role:'manager',brand:'all'}));</script>`);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(html); return;
@@ -43,7 +43,7 @@ const server = http.createServer((req, res) => {
     if (b.action === 'contractMail') {
       mailCall = b;
       if (mailFails) return send({ error: '메일 발송 실패: Invalid from address' });
-      return send({ ok: true, to: b.to, from: 'cheddar@dayzcorp.kr' });
+      return send({ ok: true, to: b.to, from: 'team@example.com' });
     }
     return send({ ok: true });
   });
@@ -171,7 +171,7 @@ chk(!!dl, '폴백에서 계약서 파일 다운로드');
 const opened = await evalJs(`window.__opened||''`);
 chk(/mail\.google\.com/.test(opened), 'Gmail 작성창 열림');
 chk(/to=model%40example\.com/.test(opened), '작성창에 받는 사람 채워짐');
-chk(/authuser=cheddar%40dayzcorp\.kr/.test(opened), '팀 계정으로 작성');
+chk(/authuser=team%40example.com/.test(opened), '팀 계정으로 작성');
 
 // 6) 올린 양식(.docx)으로도 첨부되는지 — 실제 운영은 브랜드별 업로드 양식을 쓴다
 const TPL = process.argv[2];

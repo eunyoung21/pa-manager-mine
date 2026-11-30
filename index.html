@@ -1519,7 +1519,7 @@ const CT_SLOT_LABEL = { name:'모델 이름', fee:'모델료', date:'계약일�
 /* ─── 계약서 메일 발송 ───────────────────────────────────────
    생성한 .docx 바이트를 그대로 백엔드(Apps Script)로 넘겨 첨부해 보낸다.
    브라우저는 메일에 파일을 자동첨부할 수 없어서(리셀러 통지 도구의 한계) 발송은 서버가 한다. */
-const TEAM_EMAIL = 'cheddar@dayzcorp.kr';
+const TEAM_EMAIL = window.TEAM_EMAIL || localStorage.getItem('team_email') || '';   // 팀 공용 메일(선택). 코드에는 적지 않는다
 function bytesToDataUrl(bytes, type){
   return new Promise((res,rej)=>{
     const fr=new FileReader();
@@ -1698,7 +1698,7 @@ function ContractGenModal({ brandId, brandName, onClose, template, canEdit, onUp
       downloadBuiltDocx(built);
       const d=mailBase();
       window.open('https://mail.google.com/mail/u/0/?view=cm&fs=1'
-        +'&authuser='+encodeURIComponent(TEAM_EMAIL)
+        +(TEAM_EMAIL?'&authuser='+encodeURIComponent(TEAM_EMAIL):'')
         +'&to='+encodeURIComponent(email.trim())
         +'&su='+encodeURIComponent(subject.trim()||d.subject)
         +'&body='+encodeURIComponent(body.trim()||d.body), '_blank');
@@ -7262,7 +7262,7 @@ function GuideView({ brand }) {
         <div className="guide-card-title">📋 계약서 작성 프로세스</div>
         <div className="guide-steps">
           <div className="guide-step"><div className="guide-step-num">1</div><div className="guide-step-text">PA 총괄(이은영)이 <strong>계약서 양식(.docx)</strong>을 PA 컨택 담당자에게 전달합니다.</div></div>
-          <div className="guide-step"><div className="guide-step-num">2</div><div className="guide-step-text">PA 컨택 담당자가 계약자 이름·단가를 기입 후 인플루언서에게 전달합니다. 상단 <strong>📄 계약서 생성</strong>에서 <strong>받는 사람 이메일</strong>을 넣고 <strong>📧 메일 보내기</strong>를 누르면 계약서가 첨부되어 바로 발송됩니다(발신 cheddar@dayzcorp.kr).</div></div>
+          <div className="guide-step"><div className="guide-step-num">2</div><div className="guide-step-text">PA 컨택 담당자가 계약자 이름·단가를 기입 후 인플루언서에게 전달합니다. 상단 <strong>📄 계약서 생성</strong>에서 <strong>받는 사람 이메일</strong>을 넣고 <strong>📧 메일 보내기</strong>를 누르면 계약서가 첨부되어 바로 발송됩니다(발신은 이 앱을 배포한 구글 계정).</div></div>
           <div className="guide-step"><div className="guide-step-num">3</div><div className="guide-step-text">인플루언서가 개인정보(성함·주민번호·연락처·주소) 및 서명을 직접 기입합니다.</div></div>
           <div className="guide-step"><div className="guide-step-num">4</div><div className="guide-step-text">서명 완료된 파일을 수령 후 <strong>PDF로 변환</strong>하여 구글 드라이브 지정 폴더에 업로드합니다.</div></div>
           <div className="guide-step"><div className="guide-step-num">5</div><div className="guide-step-text">PA 총괄(이은영)이 업로드된 파일을 최종 확인 후 STEP2 계약서 상태를 <strong>✅ 완료</strong>로 변경합니다.</div></div>

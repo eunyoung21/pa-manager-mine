@@ -80,7 +80,9 @@ function checkMail() {
   }
   Logger.log('✅ 메일 발송 권한 OK — 오늘 남은 발송 가능 수: ' + quota);
   var from = teamAlias();
-  if (me && me.toLowerCase() === TEAM_EMAIL.toLowerCase())
+  if (!TEAM_EMAIL)
+    Logger.log('발신 주소: ' + me);
+  else if (me && me.toLowerCase() === TEAM_EMAIL.toLowerCase())
     Logger.log('발신 주소: ' + TEAM_EMAIL + ' (배포 계정이 팀 메일)');
   else if (from)
     Logger.log('발신 주소: ' + TEAM_EMAIL + ' (등록된 별칭으로 발송)');
@@ -96,7 +98,8 @@ function sendTestMail() {
   var to = me || TEAM_EMAIL;   // 주소를 못 읽어도 팀 메일로는 보내 본다
   if (!me) Logger.log('계정 주소를 못 읽어 팀 메일(' + TEAM_EMAIL + ')로 보냅니다.');
   try {
-    var opts = { replyTo: TEAM_EMAIL, name: 'PA Manager' };
+    var opts = { name: 'PA Manager' };
+    if (TEAM_EMAIL) opts.replyTo = TEAM_EMAIL;
     var from = teamAlias();
     if (from) opts.from = from;
     GmailApp.sendEmail(to, '[PA Manager] 계약서 메일 발송 테스트', '이 메일이 도착했다면 발송 준비가 끝났습니다.', opts);
@@ -1000,7 +1003,7 @@ function contractArchive(sess, body) {
    브라우저는 메일에 파일을 자동첨부할 수 없어서 발송만 여기서 한다.
    발신자: 배포 계정이 팀 메일이거나 팀 메일이 Gmail 별칭이면 팀 메일로,
            아니면 배포 계정으로 나가되 회신주소는 항상 팀 메일. */
-var TEAM_EMAIL = 'cheddar@dayzcorp.kr';
+var TEAM_EMAIL = '';   // 팀 공용 메일이 있으면 여기에 적는다(회신 주소·사본). 비워 두면 배포 계정으로만 발송
 
 /* 배포 계정 주소. 권한 목록에 userinfo.email 이 없으면 빈 문자열이 나온다(발송 자체엔 지장 없음). */
 function deployerEmail() {
@@ -1011,6 +1014,7 @@ function deployerEmail() {
 }
 /* 팀 메일로 보낼 수 있으면 그 주소를 돌려준다(별칭일 때만 from 지정이 먹힌다) */
 function teamAlias() {
+  if (!TEAM_EMAIL) return '';
   var me = deployerEmail();
   if (me && me.toLowerCase() === TEAM_EMAIL.toLowerCase()) return '';  // 기본 발신자가 이미 팀 메일
   try {
@@ -1042,15 +1046,15 @@ function contractMail(sess, body) {
   var senderName = String((body && body.senderName) || '').replace(/[\r\n]+/g, ' ').trim();
   var opts = {
     attachments: [blob],
-    replyTo: TEAM_EMAIL,
     htmlBody: text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
   };
+  if (TEAM_EMAIL) opts.replyTo = TEAM_EMAIL;
   if (senderName) opts.name = senderName;
   if (from) opts.from = from;
   // 발신이 팀 메일이 아니면 팀 메일에도 사본을 남긴다(보낸 기록 확인용).
   // 주소를 못 읽는 경우(userinfo.email 없음)엔 자기 자신에게 cc 하는 꼴이 될 수 있어 생략한다.
   var me = deployerEmail();
-  if (!from && me && me.toLowerCase() !== TEAM_EMAIL.toLowerCase()) opts.cc = TEAM_EMAIL;
+  if (TEAM_EMAIL && !from && me && me.toLowerCase() !== TEAM_EMAIL.toLowerCase()) opts.cc = TEAM_EMAIL;
 
   try {
     GmailApp.sendEmail(to, subject, text, opts);

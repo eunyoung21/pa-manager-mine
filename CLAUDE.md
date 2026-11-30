@@ -8,7 +8,7 @@
 ## 아키텍처 (한눈에)
 - **프론트엔드**: `index.html` 단일 파일. React + ReactDOM을 unpkg CDN으로 로드하고, `<script type="text/babel">` 안에 JSX로 전체 앱을 작성 (빌드 단계 없음, 브라우저에서 Babel이 변환).
 - **백엔드**: `apps-script/Code.gs` — 구글 시트에 바인딩된 Apps Script 웹앱. `index.html` 의 `API` 상수(1945행)가 그 `/exec` 주소를 부른다. 액션은 `handle()` 의 switch 참고 (`login/get/save/pfile*/contractMail/archive*/users/...`).
-- **데이터 저장소**: 구글 시트 `PA Manager 데이터`(id `1mtsbnaa_M991Zc-b0FE4cSiMcBEu5L-IUSdmvC5tcQc`) 의 `_appdata` 탭에 앱 JSON 을 45k자 청크로 분할 저장. 첨부(신분증·통장 등)는 본문이 아니라 **Drive `PA-Manager-pfiles`** 에 두고 참조 url만 저장한다.
+- **데이터 저장소**: 구글 시트 `PA Manager 데이터` 의 `_appdata` 탭에 앱 JSON 을 45k자 청크로 분할 저장. 첨부(신분증·통장 등)는 본문이 아니라 **Drive `PA-Manager-pfiles`** 에 두고 참조 url만 저장한다.
   - `data.json` 은 옛 로컬 폴백본. **커밋 금지**(gitignore). 낡은 폴백이 화면을 덮어써 편집을 날린 사고가 있었다.
 - **사용자/인증**: 시트 `_users` 탭(해시 비번 + `SALT`). 로그인하면 `TOKEN_SECRET`(Script Properties 의 랜덤값)으로 **HMAC 서명한 토큰**을 발급 → 이후 요청 body 의 `token` 필드로 보낸다. 시크릿이 코드에 없으므로 저장소가 공개여도 위조 불가.
 - **구글 시트(리스트업 원본)**: 리스트업/컨택 데이터의 **단일 정답(source of truth)**. '동기화' 버튼 = 시트 → 앱 **완전 교체(mirror)**. 앱이 시트로 거꾸로 쓰지는 않음.

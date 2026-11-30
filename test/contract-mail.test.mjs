@@ -5,13 +5,13 @@ import fs from 'fs';
 import path from 'path';
 
 const REPO = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\//, ''));
-const CODE = fs.readFileSync(path.join(REPO, 'apps-script', 'Code.gs'), 'utf8');
+const CODE = fs.readFileSync(path.join(REPO, 'apps-script', 'Code.gs'), 'utf8').replace("var TEAM_EMAIL = '';", "var TEAM_EMAIL = 'team@example.com';");   // 코드엔 팀 메일을 적지 않으므로 시험용 주소를 끼워 넣는다
 
 let fail = 0;
 const chk = (c, m) => { console.log((c ? '  PASS ' : '  FAIL ') + m); if (!c) fail++; };
 
 /* ── 구글 전역 가짜 구현 ── */
-function makeEnv({ deployer = 'cheddar@dayzcorp.kr', aliases = [], sendThrows = null, quota = 100, quotaThrows = null } = {}) {
+function makeEnv({ deployer = 'team@example.com', aliases = [], sendThrows = null, quota = 100, quotaThrows = null } = {}) {
   const sentAll = [];
   const printed = [];
   const env = {
@@ -65,7 +65,7 @@ const SESS = { username: '테스터', role: 'staff' };
 
 console.log('1) 정상 발송 (배포 계정 = 팀 메일)');
 {
-  const { env, api } = makeEnv({ deployer: 'cheddar@dayzcorp.kr' });
+  const { env, api } = makeEnv({ deployer: 'team@example.com' });
   const r = api.contractMail(SESS, BODY);
   chk(r.ok === true, '성공 응답');
   chk(env.sent.length === 1, '메일 1통 발송');
@@ -76,7 +76,7 @@ console.log('1) 정상 발송 (배포 계정 = 팀 메일)');
   chk(s.opts.attachments.length === 1, '첨부 1개');
   chk(s.opts.attachments[0].name === BODY.filename, '첨부 파일명 유지');
   chk(Buffer.compare(s.opts.attachments[0].bytes, Buffer.from('PKfake-docx-bytes')) === 0, '첨부 바이트가 만든 파일과 동일');
-  chk(s.opts.replyTo === 'cheddar@dayzcorp.kr', '회신주소 = 팀 메일');
+  chk(s.opts.replyTo === 'team@example.com', '회신주소 = 팀 메일');
   chk(s.opts.name === '주식회사 드래프터', '발신 표시명 = 브랜드 회사');
   chk(!s.opts.from && !s.opts.cc, '이미 팀 계정이라 from·cc 불필요');
   chk(env.logs.some(l => String(l).startsWith('contractMail:')), '발송 로그 기록');
@@ -87,18 +87,18 @@ console.log('2) 배포 계정이 팀 메일이 아닐 때');
   const { env, api } = makeEnv({ deployer: 'someone@gmail.com', aliases: [] });
   const r = api.contractMail(SESS, BODY);
   chk(r.ok === true, '성공 응답');
-  chk(env.sent[0].opts.cc === 'cheddar@dayzcorp.kr', '팀 메일로 사본(cc)');
+  chk(env.sent[0].opts.cc === 'team@example.com', '팀 메일로 사본(cc)');
   chk(!env.sent[0].opts.from, '별칭이 없으면 from 미지정(구글이 거부하지 않도록)');
   chk(r.from === 'someone@gmail.com', '실제 발신자를 응답에 알림');
 }
 
 console.log('3) 팀 메일이 Gmail 별칭으로 등록돼 있을 때');
 {
-  const { env, api } = makeEnv({ deployer: 'someone@gmail.com', aliases: ['other@x.com', 'cheddar@dayzcorp.kr'] });
+  const { env, api } = makeEnv({ deployer: 'someone@gmail.com', aliases: ['other@x.com', 'team@example.com'] });
   const r = api.contractMail(SESS, BODY);
-  chk(env.sent[0].opts.from === 'cheddar@dayzcorp.kr', '팀 메일로 발신');
+  chk(env.sent[0].opts.from === 'team@example.com', '팀 메일로 발신');
   chk(!env.sent[0].opts.cc, '팀 메일이 발신이면 사본 불필요');
-  chk(r.from === 'cheddar@dayzcorp.kr', '응답 발신자 = 팀 메일');
+  chk(r.from === 'team@example.com', '응답 발신자 = 팀 메일');
 }
 
 console.log('4) 잘못된 입력은 막는다');
@@ -142,12 +142,12 @@ console.log('7) 편집기 점검 함수 checkMail — 권한이 없을 때');
 
 console.log('8) checkMail — 권한이 있을 때 발신 주소를 알려준다');
 {
-  const a = makeEnv({ deployer: 'cheddar@dayzcorp.kr' });
+  const a = makeEnv({ deployer: 'team@example.com' });
   a.api.checkMail();
   chk(/권한 OK/.test(a.env.printed.join('\n')), '권한 OK 표시');
   chk(/배포 계정이 팀 메일/.test(a.env.printed.join('\n')), '배포계정=팀메일이면 그대로 발송한다고 안내');
 
-  const b = makeEnv({ deployer: 'someone@gmail.com', aliases: ['cheddar@dayzcorp.kr'] });
+  const b = makeEnv({ deployer: 'someone@gmail.com', aliases: ['team@example.com'] });
   b.api.checkMail();
   chk(/별칭으로 발송/.test(b.env.printed.join('\n')), '별칭이 있으면 팀 메일로 나간다고 안내');
 
@@ -159,9 +159,9 @@ console.log('8) checkMail — 권한이 있을 때 발신 주소를 알려준다
 
 console.log('9) sendTestMail — 본인에게 한 통 보내 확인');
 {
-  const { env, api } = makeEnv({ deployer: 'cheddar@dayzcorp.kr' });
+  const { env, api } = makeEnv({ deployer: 'team@example.com' });
   api.sendTestMail();
-  chk(env.sent.length === 1 && env.sent[0].to === 'cheddar@dayzcorp.kr', '배포 계정 본인에게 발송');
+  chk(env.sent.length === 1 && env.sent[0].to === 'team@example.com', '배포 계정 본인에게 발송');
   chk(/테스트 메일을 보냈습니다/.test(env.printed.join('\n')), '성공 로그');
 
   const f = makeEnv({ sendThrows: 'no permission' });
@@ -175,11 +175,11 @@ console.log('10) 계정 주소를 못 읽는 경우(userinfo.email 권한 없음
   const r = api.contractMail(SESS, BODY);
   chk(r.ok === true, '주소를 몰라도 발송은 된다');
   chk(!env.sent[0].opts.cc, '자기 자신에게 사본 보내는 꼴은 피한다');
-  chk(env.sent[0].opts.replyTo === 'cheddar@dayzcorp.kr', '회신주소는 그대로 팀 메일');
+  chk(env.sent[0].opts.replyTo === 'team@example.com', '회신주소는 그대로 팀 메일');
 
   const t = makeEnv({ deployer: '' });
   t.api.sendTestMail();
-  chk(t.env.sent.length === 1 && t.env.sent[0].to === 'cheddar@dayzcorp.kr', '테스트 메일은 팀 메일로라도 보낸다');
+  chk(t.env.sent.length === 1 && t.env.sent[0].to === 'team@example.com', '테스트 메일은 팀 메일로라도 보낸다');
   chk(!/계정 확인 실패/.test(t.env.printed.join('\n')), '주소를 못 읽어도 그냥 멈추지 않는다');
 
   const c = makeEnv({ deployer: '' });

@@ -6,7 +6,6 @@ import path from 'path';
 const DIR = path.dirname(new URL(import.meta.url).pathname.replace(/^\//, ''));
 const code = fs.readFileSync(path.join(DIR, 'Code.gs'), 'utf8');
 const manifest = fs.readFileSync(path.join(DIR, 'appsscript.json'), 'utf8');
-const SHEET = 'https://docs.google.com/spreadsheets/d/1mtsbnaa_M991Zc-b0FE4cSiMcBEu5L-IUSdmvC5tcQc/edit';
 const stamp = new Date().toISOString().slice(0, 10);
 
 const html = `<!doctype html>
@@ -49,7 +48,7 @@ const html = `<!doctype html>
 
   <div class="step">
     <span class="n">1</span><span class="t">Apps Script 편집기 열기</span>
-    <p class="d"><a href="${SHEET}" target="_blank">PA Manager 데이터 시트 열기</a> → 상단 <b>확장 프로그램 → Apps Script</b></p>
+    <p class="d">PA Manager 데이터 구글 시트를 열고 → 상단 <b>확장 프로그램 → Apps Script</b></p>
   </div>
 
   <div class="step">

@@ -66,7 +66,7 @@ const server = http.createServer((req, res) => {
     if (b.action === 'contractMail') {
       mailCall = b;
       if (mailFails) return send({ error: '메일 발송 실패: Invalid from address' });
-      return send({ ok: true, to: b.to, from: 'cheddar@dayzcorp.kr' });
+      return send({ ok: true, to: b.to, from: 'team@example.com' });
     }
     return send({ ok: true, users: [], logs: [] });
   });

@@ -3,7 +3,7 @@
 Render/Supabase를 대체하는 Google Sheets 백엔드. 아래는 **구글 계정으로 직접** 해야 함.
 
 ## 1. Apps Script 열기
-- 구글 시트 **`PA Manager 데이터`** 열기 (id `1mtsbnaa_M991Zc-b0FE4cSiMcBEu5L-IUSdmvC5tcQc`)
+- 구글 시트 **`PA Manager 데이터`** 열기
 - 상단 **확장 프로그램 → Apps Script**  (이렇게 열면 이 시트에 '바인딩'되어 SS_ID 설정 불필요)
 
 ## 2. 코드 붙여넣기
@@ -39,10 +39,8 @@ Render/Supabase를 대체하는 Google Sheets 백엔드. 아래는 **구글 계�
 3. **재배포**: **배포 → 배포 관리 → 편집(연필) → 버전: 새 버전 → 배포** (URL 유지)
 
 **발신 주소**: 이 웹앱을 배포한 구글 계정으로 나간다.
-- 배포 계정이 `cheddar@dayzcorp.kr` 이면 → 그대로 팀 메일로 발송
-- 다른 계정이면 → 그 계정으로 발송되고 `cheddar@dayzcorp.kr` 로 **사본(cc)** 이 간다.
-  팀 메일 이름으로 보내려면 Gmail **설정 → 계정 → 다른 주소에서 메일 보내기** 에 `cheddar@dayzcorp.kr` 를 별칭으로 등록하면 자동으로 그 주소로 발송된다.
-- 회신 주소(Reply-To)는 어느 경우든 항상 `cheddar@dayzcorp.kr`.
+- 팀 공용 메일이 따로 있으면 `Code.gs` 의 `TEAM_EMAIL` 에 그 주소를 적는다. 그러면 회신 주소(Reply-To)가 그 주소가 되고, 다른 계정으로 보낼 때 사본(cc)이 간다. 비워 두면 배포 계정으로만 나간다.
+- 팀 메일 이름으로 보내려면 Gmail **설정 → 계정 → 다른 주소에서 메일 보내기** 에 그 주소를 별칭으로 등록하면 자동으로 그 주소로 발송된다.
 
 > 하루 발송 한도: 일반 gmail.com 계정 100통 / Workspace 계정 1,500통. 한도 초과 시 앱에 안내가 뜬다.
 
