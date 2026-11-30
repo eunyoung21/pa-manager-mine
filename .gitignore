@@ -1,0 +1,29 @@
+# 런타임/민감 데이터 — 절대 커밋 금지 (Google 시트/Drive/Script Properties 에 보관)
+data.json
+access.log
+users.json
+pa-live*.json
+sheet-export/pa-live.json
+sheet-export/sheet-appdata-current.json
+sheet-appdata*.json
+uploads/
+node_modules/
+
+# 폐기된 Render/Node 백엔드 (Apps Script 로 이전) — 시크릿 포함, 공개 금지
+server.js
+node/
+*.bat
+
+# 로컬/편집기
+.claude/
+*.log
+
+# clasp (Apps Script 배포) — scriptId/자격증명, 공개 저장소라 커밋 금지
+.clasp.json
+.clasprc.json
+
+# 라이브 데이터 덤프(실명·인스타 링크 등 PII) — 공개 저장소라 커밋 금지
+sheet-export/pa-live.json
+
+# 로컬 개발용 라이브 스냅샷(PII) — 커밋 금지
+_local/
